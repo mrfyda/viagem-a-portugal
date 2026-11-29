@@ -1,6 +1,6 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import maplibregl from "maplibre-gl";
+import * as maplibregl from "maplibre-gl";
 import {
   useEffect,
   useReducer,
@@ -52,6 +52,20 @@ import { DESKTOP_CHROME_WIDTH } from "./MapDesktopPanel";
 import MapHoverCard, { type HoverTarget } from "./MapHoverCard";
 import MapSidebar from "./MapSidebar";
 import TownDetailPanel from "./TownDetailPanel";
+
+// maplibre-gl v6 loads its web worker from a separate file resolved from
+// `import.meta.url` — which Metro's web bundle cannot provide — so point it at
+// the copy `scripts/sync-maplibre-worker.mjs` puts in public/ (served at the app
+// root in dev, copied into dist/ by export). Same recipe as the v5→v6 migration
+// guide's bundler setups; without it the map stays blank with "Worker failed to
+// load". The `v` query stops a browser reusing a worker cached from an earlier
+// release.
+maplibregl.setWorkerUrl(
+  new URL(
+    `maplibre-gl-worker.js?v=${maplibregl.getVersion()}`,
+    document.baseURI,
+  ).href,
+);
 
 // Filter matching no Place — the selected-dot layers' resting state.
 const NO_SELECTION: maplibregl.FilterSpecification = [

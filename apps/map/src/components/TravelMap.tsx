@@ -3,7 +3,13 @@ import {
   GeoJSONSource,
   Layer,
   Map as MapLibreMap,
+  type CircleLayerSpecification as NativeCircleLayerSpecification,
+  type LineLayerSpecification as NativeLineLayerSpecification,
 } from "@maplibre/maplibre-react-native";
+import type {
+  CircleLayerSpecification,
+  LineLayerSpecification,
+} from "maplibre-gl";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -26,6 +32,22 @@ import {
 } from "../lib/mapStyle";
 
 type MapStyleProp = React.ComponentProps<typeof MapLibreMap>["mapStyle"];
+
+// `@maplibre/maplibre-react-native` pins its own copy of the style spec (24.x)
+// while maplibre-gl 6 ships 26.x, and the two `ExpressionSpecification` types
+// are no longer mutually assignable — though a paint expression is the same
+// JSON either way. Convert at this one seam, so the shared expressions in
+// mapStyle.ts stay checked against the current spec instead of every paint
+// value being cast at its call site.
+const nativeLinePaint = (
+  paint: LineLayerSpecification["paint"],
+): NativeLineLayerSpecification["paint"] =>
+  paint as unknown as NativeLineLayerSpecification["paint"];
+
+const nativeCirclePaint = (
+  paint: CircleLayerSpecification["paint"],
+): NativeCircleLayerSpecification["paint"] =>
+  paint as unknown as NativeCircleLayerSpecification["paint"];
 
 // Native is read-only browsing until Traveler auth UI lands here: actions
 // require a signed-in account (docs/adr/0007), and this component has never
@@ -51,11 +73,11 @@ export default function TravelMap() {
           <Layer
             id="routes-line"
             type="line"
-            paint={{
+            paint={nativeLinePaint({
               "line-color": ROUTE_COLOR,
               "line-width": 2.5,
               "line-opacity": 0.75,
-            }}
+            })}
           />
         </GeoJSONSource>
         <GeoJSONSource
@@ -69,7 +91,7 @@ export default function TravelMap() {
           <Layer
             id="towns-circle"
             type="circle"
-            paint={{
+            paint={nativeCirclePaint({
               "circle-radius": TOWN_RADIUS,
               // Hollow dot = drove through without stopping (mapStyle.ts), the
               // same mark the journey list uses. Kept in step with the web map.
@@ -78,7 +100,7 @@ export default function TravelMap() {
               "circle-stroke-color": TOWN_RING_COLOR,
               "circle-stroke-width": TOWN_RING_WIDTH,
               "circle-stroke-opacity": TOWN_STROKE_OPACITY,
-            }}
+            })}
           />
         </GeoJSONSource>
       </MapLibreMap>

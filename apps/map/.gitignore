@@ -9,6 +9,9 @@ dist/
 web-build/
 expo-env.d.ts
 
+# generated: maplibre-gl's web worker copy (scripts/sync-maplibre-worker.mjs)
+public/maplibre-gl-worker.js
+
 # Native
 .kotlin/
 *.orig.*
