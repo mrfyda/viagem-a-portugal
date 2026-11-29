@@ -58,6 +58,11 @@ to a `canvas.maplibregl-canvas`, so wait for that selector before screenshotting
   and `src/data` — never inside components. The map component is split:
   `TravelMap.web.tsx` (maplibre-gl) and `TravelMap.tsx`
   (@maplibre/maplibre-react-native, v11 API: `Map`/`GeoJSONSource`/`Layer`).
+- maplibre-gl 6 (web) loads its worker from a separate file, which Metro can't
+  resolve via `import.meta.url`: `scripts/sync-maplibre-worker.mjs` copies it
+  into `public/maplibre-gl-worker.js` (gitignored) and `TravelMap.web.tsx`
+  points at it with `setWorkerUrl()`. The `start`/`web`/`export:web` scripts run
+  it first — without it the canvas stays blank ("Worker failed to load").
 - Styling: NativeWind v5 + Tailwind v4 (CSS-first). shadcn-style tokens live
   in `global.css` via `@theme` (no `tailwind.config.js` — colors, radius and
   the Cardo font are all defined there). `className` works directly on RN
